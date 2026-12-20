@@ -13,3 +13,4 @@ Flask-Migrate is wired; once models exist run flask db migrate then flask db upg
 
 ## Auth
 `login_required` decorator (app/auth.py) enforces JWT on protected routes such as GET /auth/profile: verifies HS256 signature, sub and exp, sets g.current_user and g.user_id. Blueprint registered via create_app factory. Register/login at POST /auth/register and POST /auth/login (Bearer token, 3600s).
+Profile: GET/PATCH /auth/profile, identity only from JWT sub (g.current_user); PATCH allowlists email/password, ignores id/role. Roles: user default, admin via role column; GET /admin/users admin-only (401 no auth, 403 non-admin).
