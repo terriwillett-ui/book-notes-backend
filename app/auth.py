@@ -29,5 +29,6 @@ def login_required(view):
         if user is None:
             return _unauthorized("Token is invalid.")
         g.current_user = user
+        g.user_id = user.id
         return view(*args, **kwargs)
     return wrapped
