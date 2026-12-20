@@ -204,3 +204,15 @@ def delete_book_note(note_id):
     if err: return err
     db.session.delete(note); db.session.commit()
     return "", 204
+
+@bp.app_errorhandler(404)
+def handle_404(e):
+    return error("NOT_FOUND", "Resource not found.", 404)
+
+@bp.app_errorhandler(405)
+def handle_405(e):
+    return error("METHOD_NOT_ALLOWED", "Method not allowed.", 405)
+
+@bp.app_errorhandler(500)
+def handle_500(e):
+    return error("INTERNAL_ERROR", "Internal server error.", 500)
