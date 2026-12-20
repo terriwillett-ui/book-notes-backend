@@ -1,5 +1,7 @@
 import re
-from flask import Blueprint, jsonify, request
+from datetime import datetime, timedelta, timezone
+import jwt
+from flask import Blueprint, current_app, jsonify, request
 from app.extensions import db
 from app.models import User
 
@@ -36,3 +38,31 @@ def register():
     db.session.add(user)
     db.session.commit()
     return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 201
+
+
+@bp.post("/auth/login")
+def login():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error("VALIDATION_ERROR", "JSON body is required.", 400)
+    email = data.get("email")
+    password = data.get("password")
+    if not isinstance(email, str) or not email.strip():
+        return error("VALIDATION_ERROR", "Email is required.", 400)
+    if not isinstance(password, str) or not password:
+        return error("VALIDATION_ERROR", "Password is required.", 400)
+    user = User.query.filter_by(email=email.strip().lower()).first()
+    if user is None or not user.check_password(password):
+        return error("INVALID_CREDENTIALS", "Invalid email or password.", 401)
+    now = datetime.now(timezone.utc)
+    token = jwt.encode(
+        {"sub": str(user.id), "iat": now, "exp": now + timedelta(minutes=60)},
+        current_app.config["JWT_SECRET"],
+        algorithm="HS256",
+    )
+    return jsonify({
+        "access_token": token,
+        "token_type": "Bearer",
+        "expires_in": 3600,
+        "user": {"id": user.id, "email": user.email},
+    }), 200
