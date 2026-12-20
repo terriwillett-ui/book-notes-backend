@@ -57,14 +57,14 @@ def login():
         return error("INVALID_CREDENTIALS", "Invalid email or password.", 401)
     now = datetime.now(timezone.utc)
     token = jwt.encode(
-        {"sub": str(user.id), "iat": now, "exp": now + timedelta(minutes=60)},
+        {"sub": str(user.id), "iat": now, "exp": now + timedelta(seconds=current_app.config["JWT_TTL_SECONDS"])},
         current_app.config["JWT_SECRET"],
         algorithm="HS256",
     )
     return jsonify({
         "access_token": token,
         "token_type": "Bearer",
-        "expires_in": 3600,
+        "expires_in": current_app.config["JWT_TTL_SECONDS"],
         "user": {"id": user.id, "email": user.email},
     }), 200
 
