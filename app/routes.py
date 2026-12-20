@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timedelta, timezone
 import jwt
 from flask import Blueprint, current_app, g, jsonify, request
-from app.auth import login_required
+from app.auth import admin_required, login_required
 from app.extensions import db
 from app.models import User
 
@@ -101,3 +101,11 @@ def update_profile():
         user.set_password(password)
     db.session.commit()
     return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 200
+
+
+@bp.get("/admin/users")
+@login_required
+@admin_required
+def list_users_admin():
+    users = User.query.order_by(User.id).all()
+    return jsonify([{"id": u.id, "email": u.email, "role": u.role} for u in users]), 200

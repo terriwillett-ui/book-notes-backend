@@ -32,3 +32,14 @@ def login_required(view):
         g.user_id = user.id
         return view(*args, **kwargs)
     return wrapped
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if getattr(g, "current_user", None) is None:
+            return jsonify({"code": "UNAUTHORIZED", "message": "Authorization token is required."}), 401
+        if g.current_user.role != "admin":
+            return jsonify({"code": "FORBIDDEN", "message": "Admin access is required."}), 403
+        return view(*args, **kwargs)
+    return wrapped
