@@ -1,6 +1,5 @@
 import re
 from flask import Blueprint, jsonify, request
-from werkzeug.security import generate_password_hash
 from app.extensions import db
 from app.models import User
 
@@ -32,7 +31,8 @@ def register():
         return error("VALIDATION_ERROR", "Password must be 8-128 characters.", 400)
     if db.session.query(User.id).filter_by(email=email).first():
         return error("EMAIL_TAKEN", "Email is already registered.", 409)
-    user = User(email=email, password_hash=generate_password_hash(password, method="pbkdf2:sha256"))
+    user = User(email=email)
+    user.set_password(password)
     db.session.add(user)
     db.session.commit()
     return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 201
