@@ -74,3 +74,30 @@ def login():
 def profile():
     user = g.current_user
     return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 200
+
+
+@bp.patch("/auth/profile")
+@login_required
+def update_profile():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not data:
+        return error("VALIDATION_ERROR", "JSON body with email and/or password is required.", 400)
+    user = g.current_user
+    if "email" in data:
+        email = data.get("email")
+        if not isinstance(email, str) or not email.strip():
+            return error("VALIDATION_ERROR", "Email is required.", 400)
+        email = email.strip().lower()
+        if len(email) > 255 or not EMAIL_RE.match(email):
+            return error("VALIDATION_ERROR", "Email is invalid.", 400)
+        existing = User.query.filter_by(email=email).first()
+        if existing is not None and existing.id != user.id:
+            return error("EMAIL_TAKEN", "Email is already registered.", 409)
+        user.email = email
+    if "password" in data:
+        password = data.get("password")
+        if not isinstance(password, str) or not (8 <= len(password) <= 128):
+            return error("VALIDATION_ERROR", "Password must be 8-128 characters.", 400)
+        user.set_password(password)
+    db.session.commit()
+    return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 200
