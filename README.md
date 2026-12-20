@@ -10,3 +10,6 @@ Set SECRET_KEY, JWT_SECRET, DATABASE_URL in .env (copied from .env.example place
 
 ## Migrations
 Flask-Migrate is wired; once models exist run flask db migrate then flask db upgrade. No migrations yet.
+
+## Auth
+`login_required` decorator (app/auth.py) enforces JWT on protected routes such as GET /auth/profile: verifies HS256 signature, sub and exp, sets g.current_user and g.user_id. Blueprint registered via create_app factory. Register/login at POST /auth/register and POST /auth/login (Bearer token, 3600s).
