@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    ports: ["5020:5020"]
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      JWT_SECRET: ${JWT_SECRET:-dev-jwt-change-me}
+      DATABASE_URL: sqlite:////app/instance/dev.db
+    volumes: ["./instance:/app/instance"]
