@@ -1,7 +1,8 @@
 import re
 from datetime import datetime, timedelta, timezone
 import jwt
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, current_app, g, jsonify, request
+from app.auth import login_required
 from app.extensions import db
 from app.models import User
 
@@ -66,3 +67,10 @@ def login():
         "expires_in": 3600,
         "user": {"id": user.id, "email": user.email},
     }), 200
+
+
+@bp.get("/auth/profile")
+@login_required
+def profile():
+    user = g.current_user
+    return jsonify({"id": user.id, "email": user.email, "created_at": user.created_at.isoformat()}), 200

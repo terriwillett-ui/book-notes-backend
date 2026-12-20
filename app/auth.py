@@ -1,0 +1,33 @@
+from functools import wraps
+import jwt
+from flask import current_app, g, jsonify, request
+from app.models import User
+
+def _unauthorized(message):
+    return jsonify({"code": "UNAUTHORIZED", "message": message}), 401
+
+def login_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        header = request.headers.get("Authorization", "")
+        if not header.startswith("Bearer "):
+            return _unauthorized("Authorization token is required.")
+        token = header[7:].strip()
+        if not token:
+            return _unauthorized("Authorization token is required.")
+        try:
+            claims = jwt.decode(token, current_app.config["JWT_SECRET"], algorithms=["HS256"])
+        except jwt.ExpiredSignatureError:
+            return _unauthorized("Token has expired.")
+        except jwt.InvalidTokenError:
+            return _unauthorized("Token is invalid.")
+        try:
+            user_id = int(claims.get("sub"))
+        except (TypeError, ValueError):
+            return _unauthorized("Token is invalid.")
+        user = User.query.get(user_id)
+        if user is None:
+            return _unauthorized("Token is invalid.")
+        g.current_user = user
+        return view(*args, **kwargs)
+    return wrapped
