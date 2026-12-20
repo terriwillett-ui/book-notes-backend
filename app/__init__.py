@@ -2,6 +2,7 @@ from flask import Flask
 from app.config import config_by_name
 from app.extensions import db, migrate
 from app.routes import bp
+from app import models  # noqa: F401
 
 def create_app(config_name="development"):
     app = Flask(__name__)
