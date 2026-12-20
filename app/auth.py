@@ -16,7 +16,7 @@ def login_required(view):
         if not token:
             return _unauthorized("Authorization token is required.")
         try:
-            claims = jwt.decode(token, current_app.config["JWT_SECRET"], algorithms=["HS256"])
+            claims = jwt.decode(token, current_app.config["JWT_SECRET"], algorithms=["HS256"], options={"require": ["exp", "sub"]})
         except jwt.ExpiredSignatureError:
             return _unauthorized("Token has expired.")
         except jwt.InvalidTokenError:
