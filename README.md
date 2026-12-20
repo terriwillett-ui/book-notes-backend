@@ -14,3 +14,8 @@ Flask-Migrate is wired; once models exist run flask db migrate then flask db upg
 ## Auth
 `login_required` decorator (app/auth.py) enforces JWT on protected routes such as GET /auth/profile: verifies HS256 signature, sub and exp, sets g.current_user and g.user_id. Blueprint registered via create_app factory. Register/login at POST /auth/register and POST /auth/login (Bearer token, 3600s).
 Profile: GET/PATCH /auth/profile, identity only from JWT sub (g.current_user); PATCH allowlists email/password, ignores id/role. Roles: user default, admin via role column; GET /admin/users admin-only (401 no auth, 403 non-admin).
+
+## Book notes
+BookNote owned by User via user_id FK. POST/GET /book_notes, GET/PATCH/DELETE /book_notes/<id>, all login_required; list is owner-scoped with search, rating filter, page/per_page pagination. Other owner 403, missing 404, validation 400 {code,message}.
+## Docker / deploy
+Dockerfile python:3.12-slim, gunicorn run:app, PORT env, flask db upgrade on start. docker-compose web 5020 with instance volume. Set SECRET_KEY, JWT_SECRET, DATABASE_URL in host env, never commit .env.
