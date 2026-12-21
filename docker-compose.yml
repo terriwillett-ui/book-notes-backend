@@ -1,9 +1,25 @@
 services:
   web:
     build: .
-    ports: ["5020:5020"]
+    ports: ["5022:5020"]
     environment:
       SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
       JWT_SECRET: ${JWT_SECRET:-dev-jwt-change-me}
-      DATABASE_URL: sqlite:////app/instance/dev.db
-    volumes: ["./instance:/app/instance"]
+      DATABASE_URL: postgresql+psycopg2://booknotes:booknotes@db:5432/booknotes
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: booknotes
+      POSTGRES_PASSWORD: booknotes
+      POSTGRES_DB: booknotes
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booknotes"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+volumes:
+  pgdata:
