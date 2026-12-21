@@ -27,3 +27,6 @@ Web: http://127.0.0.1:5022/health -> {"service":"book-notes","status":"ok"}
 Postgres db service, data in pgdata volume (survives `docker compose down`; `down -v` wipes it).
 Env: SECRET_KEY, JWT_SECRET, DATABASE_URL (see .env.example; compose dev defaults, set real secrets in production).
 Stop: `docker compose down`
+
+## Live deployment
+https://book-notes-backend-zglk.onrender.com/health (Render free, Docker, branch unit4-deploy, tag v1.0; may sleep, first request slow)
